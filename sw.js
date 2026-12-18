@@ -1,5 +1,5 @@
 /* Kuyenda Ortho demo app shell. Bump CACHE when the shell files change. */
-const CACHE = "kuyenda-ortho-demo-v3";
+const CACHE = "kuyenda-ortho-demo-v4";
 const ASSETS = [
   "./",
   "index.html",
