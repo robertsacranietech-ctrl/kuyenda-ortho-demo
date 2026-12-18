@@ -172,6 +172,26 @@
     .rst-credit .rst-mark { flex: none; opacity: 0.9; }
     .rst-credit span { text-align: center; }
     .rst-credit b { font-weight: 600; letter-spacing: 0.12em; white-space: nowrap; }
+
+    /* Chichewa phrasebook */
+    nav.bottom { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    nav.bottom button { font-size: 11.5px; padding-left: 1px; padding-right: 1px; min-width: 0; }
+    .csearch { display: flex; gap: 8px; align-items: stretch; }
+    .csearch input[type=search] { flex: 1; min-width: 0; width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #c9bfb0; font-size: 16px; font-family: inherit; background: #fff; color: var(--ink); }
+    .cclear { border: 1px solid var(--line); background: #fff; color: var(--slate); border-radius: 12px; padding: 0 14px; font-weight: 700; font-size: 14px; cursor: pointer; min-height: 46px; }
+    .cchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+    .cchip { border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 12px; font-size: 13.5px; font-weight: 700; color: var(--slate); background: #fbf7f0; cursor: pointer; min-height: 38px; }
+    .cchip[aria-pressed="true"] { background: var(--slate); border-color: var(--slate); color: #fff; }
+    .ccount { margin: 8px 0 2px; font-weight: 600; }
+    .cterm { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; border: 1px solid var(--line); border-left: 5px solid var(--forest); border-radius: 12px; padding: 10px 12px; margin: 8px 0; background: #fff; }
+    .cterm.phrase { border-left-color: var(--terra); }
+    .cterm .txt { min-width: 0; }
+    .cterm .en { font-weight: 700; color: var(--ink); }
+    .cterm .ny { color: var(--forest); font-size: 1.08rem; font-weight: 700; margin-top: 1px; }
+    .cterm .alt { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .cterm .meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .ccopy { border: 1px solid var(--line); background: var(--sand); color: var(--slate); border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 13.5px; cursor: pointer; min-height: 40px; min-width: 62px; }
+    .ccopy.done { background: var(--forest-soft); border-color: #a9cdbf; color: #1e3f36; }
   </style>
 </head>
 <body>
@@ -264,15 +284,14 @@
         <h3>Add-on preview: Offline Chichewa-English Medical Dictionary</h3>
         <span class="tag soft">Optional add-on</span>
         <p>An optional offline dictionary could be bundled so OCOs and nurses can explain injuries, plaster care and follow-up to patients and families in Chichewa, on the ward and in fracture clinic, with no data needed.</p>
-        <div class="dict" aria-label="Example dictionary entries, illustrative only">
-          <div>Broken bone</div><div>Kuthyoka kwa fupa</div>
-          <div>Plaster cast</div><div>Pulasta</div>
-          <div>Pain</div><div>Ululu / kupweteka</div>
-          <div>Swelling</div><div>Kutupa</div>
-          <div>Wound</div><div>Bala</div>
-          <div>Come back if...</div><div>Mubwerenso ngati...</div>
+        <div class="dict" aria-label="Example dictionary entries from the Dokotala lexicon">
+          <div>Broken bone / fracture</div><div lang="ny">kuthyoka fupa</div>
+          <div>Pain</div><div lang="ny">ululu</div>
+          <div>Swelling</div><div lang="ny">kutupa</div>
+          <div>Wound / sore</div><div lang="ny">chilonda</div>
         </div>
-        <p class="note">Illustrative examples only. Every Chichewa term would need checking and approval by a native Chichewa-speaking clinician before use.</p>
+        <p class="note">Examples from our proprietary Dokotala Chichewa-English medical lexicon. The full searchable offline starter phrasebook is in the Chichewa tab, awaiting local faculty review.</p>
+        <div class="rowbtns"><button type="button" class="btn primary" id="openChichewa">Open the Chichewa phrasebook</button></div>
       </div>
       <p class="foot">Starter templates for training and review only. Await Project Kuyenda faculty sign-off.</p>
     </section>
@@ -333,6 +352,24 @@
       </div>
       <p class="foot">Sample layout only. Session titles are placeholders, not real Project Kuyenda sessions.</p>
     </section>
+    <!-- ===================== CHICHEWA ===================== -->
+    <section id="chichewa" class="tab" aria-labelledby="hChichewa" hidden>
+      <div class="card">
+        <h2 id="hChichewa">Chichewa phrasebook</h2>
+        <p class="note" id="chichewaNote"><b>Offline starter clinical phrasebook</b>, powered by our proprietary <b>Dokotala Chichewa-English medical lexicon</b>. Every entry below is a reviewed Dokotala term or phrase template, awaiting local faculty review before clinical use.</p>
+        <p class="muted">English and Chichewa words and phrases for injuries, fractures, wounds, pain and referral, for the ward, fracture clinic and teaching. Search works in both directions, English or Chichewa, with no data needed.</p>
+        <label class="field" for="cSearch">Search English or Chichewa</label>
+        <div class="csearch">
+          <input type="search" id="cSearch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. pain, bleeding, chipatala, ululu" />
+          <button type="button" class="cclear" id="cClear" aria-label="Clear search" hidden>Clear</button>
+        </div>
+        <div class="cchips" id="cChips" role="group" aria-label="Filter by category"></div>
+        <p class="muted small ccount" id="cCount" aria-live="polite"></p>
+        <div id="cResults"></div>
+        <p class="muted small">Phrases with a blank (___) take a number or detail that you fill in. Regional wording varies, so use terms together with a clear explanation, and a trained interpreter when one is available.</p>
+      </div>
+    </section>
+    <script id="chichewaLex" type="application/json">[{"id":"fracture","en":"broken bone / fracture","ny":"kuthyoka fupa","cat":"Bones, limbs and injury","kind":"Term","src":"Dokotala lexicon","alt":["fupa lothyoka","mafupa othyoka"]},{"id":"splint","en":"splint","ny":"kumanga ndi timitengo kuti fupa lisagwedezeke","cat":"Bones, limbs and injury","kind":"Term","src":"Dokotala lexicon"},{"id":"sprain","en":"sprain / twisted joint","ny":"kubinya","cat":"Bones, limbs and injury","kind":"Term","src":"Dokotala lexicon","alt":["kunyukama"]},{"id":"raise_the_limb","en":"raise the injured part","ny":"kwezani m'mwamba mbali yovulalayo","cat":"Bones, limbs and injury","kind":"Term","src":"Dokotala lexicon"},{"id":"head_injury","en":"head injury","ny":"kuvulala m'mutu","cat":"Bones, limbs and injury","kind":"Term","src":"Dokotala lexicon"},{"id":"muscle_cramp","en":"muscle cramp (from heat)","ny":"kukokana kwa minofu","cat":"Bones, limbs and injury","kind":"Term","src":"Dokotala lexicon"},{"id":"swollen_feet","en":"swollen feet / legs","ny":"mapazi kutupa","cat":"Bones, limbs and injury","kind":"Term","src":"Dokotala lexicon","alt":["kutupa miyendo","mapazi atupa"]},{"id":"cold_hands","en":"cold hands","ny":"manja ozizira","cat":"Bones, limbs and injury","kind":"Term","src":"Dokotala lexicon"},{"id":"body","en":"body","ny":"thupi","cat":"Bones, limbs and injury","kind":"Term","src":"Dokotala lexicon"},{"id":"blood","en":"blood","ny":"magazi","cat":"Bones, limbs and injury","kind":"Term","src":"Dokotala lexicon"},{"id":"splint_limb","en":"Tie straight sticks on both sides of the limb so the bone does not move.","ny":"Mangani timitengo towongoka mbali zonse ziwiri za mwendo kapena mkono kuti fupa lisagwedezeke.","cat":"Bones, limbs and injury","kind":"Phrase","src":"Dokotala phrase template"},{"id":"remove_rings","en":"Remove rings, bangles and tight things from the bitten limb.","ny":"Chotsani mphete, zibangiri ndi zinthu zothina pa mwendo kapena mkono wolumidwawo.","cat":"Bones, limbs and injury","kind":"Phrase","src":"Dokotala phrase template"},{"id":"do_not_tourniquet","en":"Do not tie a tight band (tourniquet) on the limb.","ny":"Musamange chingwe cholimba pa mwendo kapena mkono.","cat":"Bones, limbs and injury","kind":"Phrase","src":"Dokotala phrase template"},{"id":"wound","en":"wound / sore","ny":"chilonda","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon","alt":["zilonda"]},{"id":"cut_wound","en":"cut / laceration","ny":"kutemeka","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon","alt":["kuchekeka"]},{"id":"scrape","en":"scrape / abrasion","ny":"kusupuka","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon"},{"id":"infected_wound","en":"infected wound","ny":"chilonda chomwe chalowa matenda","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon"},{"id":"pus","en":"pus","ny":"mafinya","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon"},{"id":"bleeding","en":"bleeding","ny":"kutuluka magazi","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon","alt":["kutayika kwa magazi","kutaya magazi"]},{"id":"stop_bleeding","en":"stop the bleeding","ny":"imitsani magazi kutuluka","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon","alt":["letsani magazi kutuluka","leketsani kutayika kwa magazi"]},{"id":"press_on_wound","en":"press firmly on the wound","ny":"kanikizani mwamphamvu pachilonda","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon","alt":["phimbani mosindikira pachilondapo"]},{"id":"wash_wound","en":"wash the wound with clean water and soap","ny":"tsukani chilonda ndi madzi aukhondo ndi sopo","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon"},{"id":"bandage","en":"bandage","ny":"bandeji","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon"},{"id":"stitch_wound","en":"stitch / suture a wound","ny":"kusoka pachilonda","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon"},{"id":"clean_water","en":"clean water","ny":"madzi aukhondo","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon"},{"id":"soap","en":"soap","ny":"sopo","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon"},{"id":"cloth","en":"clean cloth","ny":"nsalu yaukhondo","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon"},{"id":"tetanus","en":"tetanus","ny":"kafumbata","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon"},{"id":"germs","en":"germs","ny":"majeremusi","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon"},{"id":"handwashing","en":"hand washing","ny":"kusamba m'manja","cat":"Wounds, bleeding and infection","kind":"Term","src":"Dokotala lexicon"},{"id":"press_wound_minutes","en":"Press hard on the wound with a clean cloth for {m} minutes without lifting.","ny":"Kanikizani mwamphamvu pachilonda ndi nsalu yaukhondo kwa mphindi {m} osachotsa.","cat":"Wounds, bleeding and infection","kind":"Phrase","src":"Dokotala phrase template"},{"id":"pain","en":"pain","ny":"ululu","cat":"Pain, swelling and fever","kind":"Term","src":"Dokotala lexicon","alt":["kupweteka"]},{"id":"severe_pain","en":"severe pain","ny":"ululu waukulu kwambiri","cat":"Pain, swelling and fever","kind":"Term","src":"Dokotala lexicon"},{"id":"swelling","en":"swelling","ny":"kutupa","cat":"Pain, swelling and fever","kind":"Term","src":"Dokotala lexicon"},{"id":"swelling_skin","en":"swelling (on skin)","ny":"chotupa","cat":"Pain, swelling and fever","kind":"Term","src":"Dokotala lexicon"},{"id":"fever","en":"fever","ny":"kutentha thupi","cat":"Pain, swelling and fever","kind":"Term","src":"Dokotala lexicon","alt":["kutentha kwa thupi","thupi kutentha","kuthentha kwa thupi"]},{"id":"high_fever","en":"high fever","ny":"kutentha thupi kwambiri","cat":"Pain, swelling and fever","kind":"Term","src":"Dokotala lexicon"},{"id":"headache","en":"headache","ny":"mutu wawa","cat":"Pain, swelling and fever","kind":"Term","src":"Dokotala lexicon","alt":["kupweteka mutu"]},{"id":"severe_headache","en":"severe headache","ny":"kupweteka mutu kwambiri","cat":"Pain, swelling and fever","kind":"Term","src":"Dokotala lexicon"},{"id":"paracetamol","en":"paracetamol","ny":"paracetamol (Panado)","cat":"Pain, swelling and fever","kind":"Term","src":"Dokotala lexicon","alt":["Panado","panadolo","parasitamolo","Panadolo"]},{"id":"examine_patient","en":"examine a sick person","ny":"pimani wodwala","cat":"Examination and care","kind":"Term","src":"Dokotala lexicon","alt":["momwe tingapimire wodwala"]},{"id":"pulse","en":"pulse","ny":"kagundidwe ka mtima","cat":"Examination and care","kind":"Term","src":"Dokotala lexicon"},{"id":"rest","en":"rest","ny":"kupumula","cat":"Examination and care","kind":"Term","src":"Dokotala lexicon"},{"id":"let_rest","en":"Let him/her rest.","ny":"Mulekeni apumule.","cat":"Examination and care","kind":"Phrase","src":"Dokotala phrase template"},{"id":"medicine","en":"medicine","ny":"mankhwala","cat":"Examination and care","kind":"Term","src":"Dokotala lexicon"},{"id":"injection","en":"injection","ny":"jekeseni","cat":"Examination and care","kind":"Term","src":"Dokotala lexicon","alt":["jekesheni","jakisoni","kubaya jekeseni"]},{"id":"operation","en":"operation","ny":"opaleshoni","cat":"Examination and care","kind":"Term","src":"Dokotala lexicon"},{"id":"dose","en":"dose","ny":"mlingo","cat":"Examination and care","kind":"Term","src":"Dokotala lexicon"},{"id":"health_passport","en":"health passport (health book)","ny":"health passport (bukhu la chipatala)","cat":"Examination and care","kind":"Term","src":"Dokotala lexicon"},{"id":"care_for_sick","en":"taking care of a sick person","ny":"kusamalira munthu wodwala","cat":"Examination and care","kind":"Term","src":"Dokotala lexicon"},{"id":"doctor","en":"doctor","ny":"dotolo","cat":"People and places","kind":"Term","src":"Dokotala lexicon","alt":["dokotala"]},{"id":"nurse","en":"nurse","ny":"namwino","cat":"People and places","kind":"Term","src":"Dokotala lexicon"},{"id":"patient","en":"patient","ny":"odwala","cat":"People and places","kind":"Term","src":"Dokotala lexicon"},{"id":"hospital","en":"hospital","ny":"chipatala","cat":"People and places","kind":"Term","src":"Dokotala lexicon"},{"id":"ambulance","en":"ambulance","ny":"ambulansi","cat":"People and places","kind":"Term","src":"Dokotala lexicon","alt":["galimoto ya chipatala"]},{"id":"village_health_worker","en":"village health worker","ny":"wazaumoyo wa kumudzi","cat":"People and places","kind":"Term","src":"Dokotala lexicon","alt":["wazaumoyo"]},{"id":"caregiver","en":"caregiver","ny":"wosamalira wodwala","cat":"People and places","kind":"Term","src":"Dokotala lexicon"},{"id":"consult_doctor","en":"consult a doctor","ny":"yankhulani ndi a dokotala","cat":"People and places","kind":"Term","src":"Dokotala lexicon","alt":["onani a dokotala"]},{"id":"i_am_sick","en":"I am sick","ny":"ndikudwala","cat":"People and places","kind":"Term","src":"Dokotala lexicon","alt":["sindikumva bwino"]},{"id":"i_need_doctor","en":"I need a doctor","ny":"ndikufuna dotolo","cat":"People and places","kind":"Term","src":"Dokotala lexicon"},{"id":"emergency","en":"emergency","ny":"ngozi","cat":"Going to hospital and referral","kind":"Term","src":"Dokotala lexicon","alt":["zadzidzi"]},{"id":"urgent","en":"urgent / priority","ny":"chofulumira","cat":"Going to hospital and referral","kind":"Term","src":"Dokotala lexicon"},{"id":"danger_signs","en":"danger signs","ny":"zizindikiro zoopsa","cat":"Going to hospital and referral","kind":"Term","src":"Dokotala lexicon","alt":["zizindikiro za ngozi"]},{"id":"go_now","en":"Go now. Do not wait.","ny":"Pitani tsopano. Musadikire.","cat":"Going to hospital and referral","kind":"Phrase","src":"Dokotala phrase template"},{"id":"go_now_if","en":"Go to the health centre now if {sign}.","ny":"Pitani kuchipatala tsopano ngati {sign}.","cat":"Going to hospital and referral","kind":"Phrase","src":"Dokotala phrase template"},{"id":"go_within_days","en":"If not better in {d} days, go to the health centre.","ny":"Ngati sakupeza bwino pakatha masiku {d}, pitani kuchipatala.","cat":"Going to hospital and referral","kind":"Phrase","src":"Dokotala phrase template"},{"id":"go_to_hospital_if","en":"go to hospital if...","ny":"pitani kuchipatala ngati...","cat":"Going to hospital and referral","kind":"Term","src":"Dokotala lexicon"},{"id":"call_ambulance","en":"call ambulance","ny":"itanani ambulansi","cat":"Going to hospital and referral","kind":"Term","src":"Dokotala lexicon","alt":["yitanani ambulansi"]},{"id":"tell_health_worker","en":"Tell the health worker what you gave and when: {what} at {time}.","ny":"Muuzeni wazaumoyo zimene mwapereka ndi nthawi yake: {what} nthawi ya {time}.","cat":"Going to hospital and referral","kind":"Phrase","src":"Dokotala phrase template"},{"id":"do_not_herbs_instead","en":"Do not use herbs or traditional medicine instead of going to the clinic.","ny":"Musagwiritse ntchito mankhwala azitsamba m'malo mopita kuchipatala.","cat":"Going to hospital and referral","kind":"Phrase","src":"Dokotala phrase template"},{"id":"please","en":"please","ny":"chonde","cat":"Courtesy","kind":"Term","src":"Dokotala lexicon"},{"id":"thank_you","en":"thank you","ny":"zikomo","cat":"Courtesy","kind":"Term","src":"Dokotala lexicon"}]</script>
     <p class="rst-credit"><svg class="rst-mark" viewBox="190 93 644 644" width="30" height="30" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="512.00" y1="727.00" x2="291.38" y2="635.62" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="727.00" x2="420.62" y2="506.38" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="727.00" x2="603.38" y2="506.38" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="727.00" x2="732.62" y2="635.62" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="635.62" x2="200.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="635.62" x2="382.77" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="635.62" x2="512.00" y2="544.23" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="506.38" x2="200.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="506.38" x2="512.00" y2="285.77" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="506.38" x2="641.23" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="200.00" y1="415.00" x2="291.38" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="200.00" y1="415.00" x2="420.62" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="506.38" x2="382.77" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="506.38" x2="512.00" y2="285.77" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="506.38" x2="824.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="382.77" y1="415.00" x2="291.38" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="382.77" y1="415.00" x2="603.38" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="285.77" x2="291.38" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="285.77" x2="732.62" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="194.38" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="635.62" x2="512.00" y2="544.23" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="635.62" x2="641.23" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="635.62" x2="824.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="544.23" x2="420.62" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="544.23" x2="603.38" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="641.23" y1="415.00" x2="420.62" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="641.23" y1="415.00" x2="732.62" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="323.62" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/><line x1="824.00" y1="415.00" x2="603.38" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="824.00" y1="415.00" x2="732.62" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="323.62" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="194.38" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/></svg><span>Independent demo built by <b>ROBERT SACRANIE TECH</b></span></p>
   </main>
 
@@ -345,6 +382,8 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6"/><path d="M17 7 7 17l-3 3"/><path d="M11 7l6 6"/><path d="M4 20h6"/></svg>Anaesthesia</button>
     <button type="button" data-tab="sessions">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h4"/></svg>Sessions</button>
+    <button type="button" data-tab="chichewa">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Chichewa</button>
   </nav>
   <div class="toast" id="toast" role="status"></div>
 
@@ -364,7 +403,7 @@
     }
 
     /* Tabs */
-    var tabs = ["handbook", "fractures", "anaesthesia", "sessions"];
+    var tabs = ["handbook", "fractures", "anaesthesia", "sessions", "chichewa"];
     function showTab(name, push) {
       if (tabs.indexOf(name) < 0) name = "handbook";
       tabs.forEach(function (t) { document.getElementById(t).hidden = t !== name; });
@@ -635,6 +674,8 @@
       setTimeout(function () { location.reload(); }, 600);
     });
 
+    var ocBtn = document.getElementById("openChichewa");
+    if (ocBtn) ocBtn.addEventListener("click", function () { showTab("chichewa", true); });
     showTab((location.hash || "").replace("#", ""), false);
     window.scrollTo(0, 0);
     window.addEventListener("load", function () { window.scrollTo(0, 0); });
@@ -651,6 +692,69 @@
       });
     }
   })();
+
+    /* ---------- Chichewa phrasebook (verified Dokotala lexicon subset) ---------- */
+    (function () {
+      var LEX = JSON.parse(document.getElementById("chichewaLex").textContent);
+      function slot(s) { return String(s).replace(/\{[a-z]+\}/g, "___"); }
+      LEX.forEach(function (t) { t.enD = slot(t.en); t.nyD = slot(t.ny); });
+      var CATS = []; LEX.forEach(function (t) { if (CATS.indexOf(t.cat) < 0) CATS.push(t.cat); });
+      var activeCat = "All";
+      var chips = document.getElementById("cChips");
+      var input = document.getElementById("cSearch");
+      var clearBtn = document.getElementById("cClear");
+      ["All"].concat(CATS).forEach(function (c) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "cchip"; b.textContent = c; b.dataset.cat = c;
+        b.setAttribute("aria-pressed", c === "All" ? "true" : "false");
+        b.addEventListener("click", function () {
+          activeCat = c;
+          Array.prototype.forEach.call(chips.children, function (x) { x.setAttribute("aria-pressed", x.dataset.cat === c ? "true" : "false"); });
+          render();
+        });
+        chips.appendChild(b);
+      });
+      function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['\u2019`]/g, ""); }
+      function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+      function render() {
+        var q = norm(input.value.trim());
+        clearBtn.hidden = !input.value;
+        var words = q.split(/\s+/).filter(Boolean);
+        var hits = LEX.filter(function (t) {
+          if (activeCat !== "All" && t.cat !== activeCat) return false;
+          var hay = norm([t.enD, t.nyD, (t.alt || []).join(" ")].join(" "));
+          return words.every(function (w) { return hay.indexOf(w) >= 0; });
+        });
+        document.getElementById("cCount").textContent = hits.length + (hits.length === 1 ? " entry" : " entries") + (activeCat !== "All" ? " in " + activeCat : "") + " (" + LEX.length + " verified entries in total)";
+        var box = document.getElementById("cResults");
+        if (!hits.length) { box.innerHTML = '<p class="muted">No matching entries. Try another word, or tap All.</p>'; return; }
+        box.innerHTML = hits.map(function (t) {
+          var alt = t.alt && t.alt.length ? '<div class="alt">Also: ' + esc(t.alt.map(slot).join(", ")) + '</div>' : "";
+          return '<div class="cterm' + (t.kind === "Phrase" ? " phrase" : "") + '" data-id="' + esc(t.id) + '"><div class="txt"><div class="en">' + esc(t.enD) + '</div><div class="ny" lang="ny">' + esc(t.nyD) + '</div>' + alt + '<div class="meta">' + esc(t.cat) + " | " + esc(t.src) + '</div></div><button type="button" class="ccopy" aria-label="Copy: ' + esc(t.enD) + '">Copy</button></div>';
+        }).join("");
+      }
+      function legacyCopy(text) {
+        var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+        var ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(ta); return ok;
+      }
+      document.getElementById("cResults").addEventListener("click", function (ev) {
+        var b = ev.target.closest ? ev.target.closest(".ccopy") : null; if (!b) return;
+        var card = b.parentNode, id = card.getAttribute("data-id");
+        var t = LEX.filter(function (x) { return x.id === id; })[0]; if (!t) return;
+        var text = t.enD + " = " + t.nyD;
+        function done(ok) {
+          b.textContent = ok ? "Copied" : "Copy failed"; b.classList.toggle("done", ok);
+          setTimeout(function () { b.textContent = "Copy"; b.classList.remove("done"); }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy(text)); });
+        } else { done(legacyCopy(text)); }
+      });
+      input.addEventListener("input", render);
+      clearBtn.addEventListener("click", function () { input.value = ""; render(); input.focus(); });
+      render();
+    })();
   </script>
 </body>
 </html>
