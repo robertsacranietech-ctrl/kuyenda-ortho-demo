@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Kuyenda Ortho: Independent demo prototype for Project Kuyenda review</title>
+  <meta name="description" content="Independent offline demo prototype of an orthopaedic teaching companion for northern Malawi, built for Project Kuyenda review. Not affiliated with or endorsed by Project Kuyenda." />
+  <meta name="theme-color" content="#1f3442" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kuyenda Ortho" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --slate: #1f3442;
+      --slate-2: #2c4656;
+      --forest: #2f5d50;
+      --forest-soft: #e3efe9;
+      --terra: #b4502f;
+      --terra-soft: #fbe9e1;
+      --sand: #f6f1e9;
+      --card: #fffdf9;
+      --ink: #17232b;
+      --muted: #46545c;
+      --line: #e2d9cb;
+      --ok: #2f5d50;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--sand); color: var(--ink); }
+    body {
+      min-height: 100dvh;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      font-size: 16px; line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+    .skip { position: absolute; left: 8px; top: -48px; background: #fff; color: var(--slate); padding: 8px 12px; z-index: 80; border-radius: 8px; }
+    .skip:focus { top: 8px; }
+    .sticky-top { position: sticky; top: 0; z-index: 20; }
+    header {
+      background: var(--slate); color: #fff;
+      padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
+      display: flex; gap: 12px; align-items: center;
+    }
+    header img { width: 44px; height: 44px; border-radius: 12px; flex: 0 0 auto; }
+    header h1 { font-size: 19px; margin: 0; line-height: 1.2; letter-spacing: 0.01em; }
+    header p { margin: 2px 0 0; font-size: 13px; color: #dbe4e8; }
+    .demobar {
+      background: var(--terra); color: #fff; padding: 7px 14px;
+      font-size: 12.5px; font-weight: 700; line-height: 1.35; letter-spacing: 0.01em;
+    }
+    .swstatus { margin: 0; padding: 6px 14px; background: var(--forest-soft); color: #1e3f36; font-size: 13px; font-weight: 600; }
+    main {
+      max-width: 720px; margin: 0 auto;
+      padding: 14px 14px calc(96px + env(safe-area-inset-bottom));
+      overflow-wrap: anywhere;
+    }
+    .tab[hidden] { display: none; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(31,52,66,0.04); }
+    h2 { font-size: 1.4rem; margin: 0 0 8px; line-height: 1.25; color: var(--slate); }
+    h3 { font-size: 1.08rem; margin: 16px 0 6px; color: var(--forest); }
+    h3:first-child { margin-top: 0; }
+    p { margin: 0 0 10px; }
+    ul, ol { padding-left: 20px; margin: 6px 0 10px; }
+    li { margin: 3px 0; }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+    .small { font-size: 0.84rem; }
+    .banner {
+      background: var(--slate); color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px;
+      border-left: 6px solid var(--terra);
+    }
+    .banner h2 { color: #fff; }
+    .banner p { color: #eef2f4; margin-bottom: 6px; }
+    .tag {
+      display: inline-block; border-radius: 999px; padding: 3px 10px;
+      font-size: 12px; font-weight: 700; line-height: 1.4; margin: 0 4px 6px 0;
+    }
+    .tag.template { background: var(--terra-soft); color: #7a3419; border: 1px solid #e9b39e; }
+    .tag.soft { background: var(--forest-soft); color: #1e3f36; }
+    .tag.slate { background: #e6ecef; color: var(--slate); }
+    .note { background: #fff7ed; border: 1px solid #f0c39a; color: #4a2a12; border-radius: 12px; padding: 10px 12px; font-size: 0.93rem; margin: 8px 0; }
+    .okbox { background: var(--forest-soft); border: 1px solid #a9cdbf; color: #1e3f36; border-radius: 12px; padding: 10px 12px; font-size: 0.93rem; margin: 8px 0; }
+    .placeholder {
+      border: 2px dashed var(--terra); background: #fff8f3; color: #4a2a12;
+      border-radius: 12px; padding: 12px; margin: 10px 0; font-size: 0.95rem;
+    }
+    .placeholder b { display: block; margin-bottom: 3px; color: #7a3419; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 360px) { .grid2 { grid-template-columns: 1fr; } }
+    .feat { background: #fbf7f0; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .feat b { display: block; color: var(--slate); margin-bottom: 2px; }
+    .feat span { font-size: 0.9rem; color: var(--muted); }
+
+    /* protocol picker */
+    .picker { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 4px; }
+    .picker button {
+      text-align: left; padding: 12px; border-radius: 14px; border: 2px solid var(--line);
+      background: #fff; color: var(--ink); font-size: 15px; font-weight: 700; cursor: pointer; min-height: 64px; line-height: 1.3;
+    }
+    .picker button small { display: block; font-weight: 500; color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+    .picker button[aria-pressed="true"] { border-color: var(--forest); background: var(--forest-soft); }
+    .proto { margin-top: 8px; }
+    .phase { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 12px; }
+    .phase h4 { margin: 0 0 4px; font-size: 1rem; color: var(--slate); }
+    .check { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 15.5px; cursor: pointer; min-height: 44px; }
+    .check:last-child { border-bottom: 0; }
+    .check input { width: 24px; height: 24px; margin: 1px 0 0; flex: 0 0 auto; accent-color: var(--forest); }
+    .check input:checked + span { color: var(--muted); text-decoration: line-through; text-decoration-color: #9fb3aa; }
+    .progress { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; }
+    .bar { flex: 1; height: 10px; background: #ece4d7; border-radius: 999px; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--forest); transition: width 0.2s; }
+    .progress span { font-size: 13px; font-weight: 700; color: var(--slate); white-space: nowrap; }
+
+    button.btn {
+      display: inline-block; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line);
+      background: #fff; color: var(--ink); font-size: 16px; font-weight: 700; cursor: pointer; min-height: 46px;
+    }
+    button.primary { background: var(--forest); color: #fff; border-color: var(--forest); }
+    button.slate { background: var(--slate); color: #fff; border-color: var(--slate); }
+    .rowbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .rowbtns button { flex: 1 1 140px; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+      outline: 3px solid #c8623f; outline-offset: 2px;
+    }
+    label.field { display: block; font-weight: 700; font-size: 14px; margin: 12px 0 4px; color: var(--slate); }
+    input[type=text], select, textarea {
+      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #c9bfb0;
+      font-size: 16px; font-family: inherit; background: #fff; color: var(--ink);
+    }
+    textarea { min-height: 72px; resize: vertical; }
+    pre.export {
+      white-space: pre-wrap; word-break: break-word; background: #fff; border: 1px solid var(--line);
+      border-radius: 12px; padding: 10px; font-size: 13.5px; margin: 10px 0 0; font-family: inherit;
+    }
+    details { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; background: #fff; }
+    summary { font-weight: 700; cursor: pointer; color: var(--slate); min-height: 28px; }
+    .dict { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 8px; font-size: 0.95rem; }
+    .dict div { padding: 6px 8px; border-radius: 8px; background: #fbf7f0; }
+    .dict div:nth-child(even) { background: var(--forest-soft); }
+    .session { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 8px 0; background: #fff; }
+    .session .date { flex: 0 0 54px; text-align: center; background: var(--slate); color: #fff; border-radius: 10px; padding: 6px 4px; font-weight: 700; font-size: 13px; line-height: 1.2; }
+    .session .date small { display: block; font-weight: 500; font-size: 11px; color: #dbe4e8; }
+    .session b { display: block; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip { border: 1px dashed #b9ab97; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; color: var(--muted); background: #fbf7f0; }
+    footer.foot { text-align: center; color: var(--muted); font-size: 12.5px; margin: 18px 4px 0; }
+
+    nav.bottom {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      background: #fff; border-top: 1px solid var(--line);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 10px rgba(31,52,66,0.06);
+    }
+    nav.bottom button {
+      border: 0; background: transparent; color: var(--muted); border-radius: 12px;
+      padding: 6px 2px; font-size: 12.5px; font-weight: 700; cursor: pointer; min-height: 54px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    }
+    nav.bottom button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    nav.bottom button.active { background: var(--slate); color: #fff; }
+    .toast {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom));
+      background: var(--slate); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;
+      z-index: 40; opacity: 0; transition: opacity 0.2s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <div class="sticky-top">
+    <header>
+      <img src="icons/icon-192.png" alt="" width="44" height="44" />
+      <div>
+        <h1>Kuyenda Ortho</h1>
+        <p>Offline orthopaedic teaching companion, demo</p>
+      </div>
+    </header>
+    <div class="demobar">INDEPENDENT DEMO PROTOTYPE, BUILT FOR PROJECT KUYENDA REVIEW. NOT AFFILIATED WITH OR ENDORSED BY PROJECT KUYENDA.</div>
+    <p class="swstatus" id="swstatus" role="status">Preparing the offline copy...</p>
+  </div>
+
+  <main id="content">
+    <!-- ===================== HANDBOOK ===================== -->
+    <section id="handbook" class="tab" aria-labelledby="hHandbook">
+      <div class="banner">
+        <h2 id="hHandbook">Independent Demo Prototype</h2>
+        <p>This is a working offline sample built in Malawi for Project Kuyenda to review. It is not made by, affiliated with, or endorsed by Project Kuyenda.</p>
+        <p>Every clinical checklist here is a <b>standard orthopaedic starter template</b>, ready to be swapped for Project Kuyenda faculty protocols once reviewed and signed off.</p>
+      </div>
+
+      <div class="card">
+        <h3>The problem it solves</h3>
+        <p>Orthopaedic clinical officers (OCOs) across northern Malawi care for patients far from Mzuzu Central Hospital, and some travel many hours to reach Mzuzu for training. Project Kuyenda already runs monthly live teaching sessions that OCOs can join by mobile phone. When the signal or mobile data drops, a live session is easy to miss and hard to revisit.</p>
+        <div class="grid2">
+          <div class="feat"><b>Teach once, keep forever</b><span>Monthly teaching protocols, checklists and recordings stay on the phone after one download.</span></div>
+          <div class="feat"><b>Works with no data</b><span>After the first visit, every tab opens with no signal, in the ward, clinic or on the road.</span></div>
+          <div class="feat"><b>No app store needed</b><span>Open a link, then Add to Home Screen. Can also be shared by USB stick or file transfer.</span></div>
+          <div class="feat"><b>Private by design</b><span>Ticks and case notes stay on the phone. Nothing is sent to a server.</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>What is inside this sample</h3>
+        <ul>
+          <li><b>Fractures:</b> step-by-step starter checklists on open fractures, ankle fractures, joint dislocations and peri-operative care, the topics OCOs chose for the first Northern Malawi Orthopaedic Conference.</li>
+          <li><b>Anaesthesia:</b> a regional anaesthesia pre-block safety checklist, district referral and escalation prep for Mzuzu Central Hospital, and a Chichewa-English dictionary preview.</li>
+          <li><b>Sessions:</b> an offline archive for monthly teaching and the conference, plus a case discussion note builder for OCOs.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Slots ready for Project Kuyenda material</h3>
+        <p class="muted">These placeholders show where the team's own content would go. Nothing here is Project Kuyenda material.</p>
+        <div class="placeholder"><b>Project Kuyenda slides</b>Lecture slides from visits and the Northern Malawi Orthopaedic Conference, saved as offline pages.</div>
+        <div class="placeholder"><b>Monthly session recordings</b>Audio or video of each monthly mobile teaching session, downloaded once and replayed without data.</div>
+        <div class="placeholder"><b>X-ray case packs</b>Anonymised X-ray images with questions and answers, chosen by the faculty.</div>
+      </div>
+
+      <div class="card">
+        <h3>Using it offline</h3>
+        <ol>
+          <li>Open the link once while there is signal.</li>
+          <li>In the browser menu, choose <b>Add to Home Screen</b>.</li>
+          <li>Open it from the home screen any time, even with no signal.</li>
+        </ol>
+        <p class="muted small">Ticks, progress and case notes are saved on this phone only.</p>
+        <button type="button" class="btn" id="resetAll">Reset all saved ticks and notes on this phone</button>
+      </div>
+      <p class="foot">Independent demo prototype for review. Starter templates await Project Kuyenda faculty sign-off. Not a substitute for local protocols or senior clinical judgement.</p>
+    </section>
+
+    <!-- ===================== FRACTURES ===================== -->
+    <section id="fractures" class="tab" aria-labelledby="hFractures" hidden>
+      <div class="card">
+        <h2 id="hFractures">Fracture protocols</h2>
+        <span class="tag template">Standard orthopaedic starter templates (ready to swap for Project Kuyenda faculty protocols)</span>
+        <p class="muted">Topics chosen by orthopaedic clinical officers for the first Northern Malawi Orthopaedic Conference. Tick steps as you go. Progress is saved on this phone.</p>
+        <div class="picker" id="fracPicker" role="group" aria-label="Choose a protocol"></div>
+      </div>
+      <div id="fracHost"></div>
+      <p class="foot">Starter templates for training and review only. Await Project Kuyenda faculty sign-off.</p>
+    </section>
+
+    <!-- ===================== ANAESTHESIA ===================== -->
+    <section id="anaesthesia" class="tab" aria-labelledby="hAnaes" hidden>
+      <div class="card">
+        <h2 id="hAnaes">Anaesthesia and referral</h2>
+        <span class="tag template">Starter templates, awaiting Project Kuyenda faculty sign-off</span>
+        <p class="muted">Focused on regional anaesthesia training and safe preparation of patients who need to go to Mzuzu Central Hospital.</p>
+        <div class="picker" id="anaesPicker" role="group" aria-label="Choose a checklist"></div>
+      </div>
+      <div id="anaesHost"></div>
+
+      <div class="card">
+        <h3>Add-on preview: Offline Chichewa-English Medical Dictionary</h3>
+        <span class="tag soft">Optional add-on</span>
+        <p>An optional offline dictionary could be bundled so OCOs and nurses can explain injuries, plaster care and follow-up to patients and families in Chichewa, on the ward and in fracture clinic, with no data needed.</p>
+        <div class="dict" aria-label="Example dictionary entries, illustrative only">
+          <div>Broken bone</div><div>Kuthyoka kwa fupa</div>
+          <div>Plaster cast</div><div>Pulasta</div>
+          <div>Pain</div><div>Ululu / kupweteka</div>
+          <div>Swelling</div><div>Kutupa</div>
+          <div>Wound</div><div>Bala</div>
+          <div>Come back if...</div><div>Mubwerenso ngati...</div>
+        </div>
+        <p class="note">Illustrative examples only. Every Chichewa term would need checking and approval by a native Chichewa-speaking clinician before use.</p>
+      </div>
+      <p class="foot">Starter templates for training and review only. Await Project Kuyenda faculty sign-off.</p>
+    </section>
+
+    <!-- ===================== SESSIONS ===================== -->
+    <section id="sessions" class="tab" aria-labelledby="hSessions" hidden>
+      <div class="card">
+        <h2 id="hSessions">Monthly teaching sessions</h2>
+        <p class="muted">An offline archive for Project Kuyenda's monthly live teaching sessions and the Northern Malawi Orthopaedic Conference. Once cached, each session opens with no mobile data.</p>
+        <div class="session">
+          <div class="date">Nov<small>Sample</small></div>
+          <div><b>Sample session: Open fractures, first hour</b><span class="muted small">Monthly teaching session (placeholder)</span>
+            <div class="chips"><span class="chip">Audio: slot</span><span class="chip">Slides: slot</span><span class="chip">Key takeaways: slot</span></div></div>
+        </div>
+        <div class="session">
+          <div class="date">Oct<small>Sample</small></div>
+          <div><b>Sample session: Regional anaesthesia safety</b><span class="muted small">Monthly teaching session (placeholder)</span>
+            <div class="chips"><span class="chip">Audio: slot</span><span class="chip">Slides: slot</span><span class="chip">Key takeaways: slot</span></div></div>
+        </div>
+        <div class="session">
+          <div class="date">Sep<small>Sample</small></div>
+          <div><b>Sample session: Ankle fractures and dislocations</b><span class="muted small">Monthly teaching session (placeholder)</span>
+            <div class="chips"><span class="chip">Audio: slot</span><span class="chip">Slides: slot</span><span class="chip">Key takeaways: slot</span></div></div>
+        </div>
+        <details>
+          <summary>Sample key takeaways layout</summary>
+          <ul class="muted">
+            <li>Three to five short points agreed by the session faculty.</li>
+            <li>Link to the matching checklist in the Fractures tab.</li>
+            <li>Questions raised by OCOs during the call, with faculty answers.</li>
+          </ul>
+        </details>
+        <div class="placeholder"><b>Northern Malawi Orthopaedic Conference</b>Slot for conference lectures, practical station notes and recordings, organised by topic.</div>
+      </div>
+
+      <div class="card">
+        <h3>Case Discussion Note Builder</h3>
+        <p class="muted">Prepare an anonymised district case offline before the monthly call. Do not enter names, hospital numbers, phone numbers or other identifying details.</p>
+        <label class="field" for="cAge">Age group</label>
+        <select id="cAge"><option value="">Choose...</option><option>Child (under 5)</option><option>Child (5 to 15)</option><option>Adult</option><option>Older adult</option></select>
+        <label class="field" for="cSex">Sex</label>
+        <select id="cSex"><option value="">Choose...</option><option>Female</option><option>Male</option></select>
+        <label class="field" for="cMech">How the injury happened</label>
+        <input id="cMech" type="text" placeholder="e.g. fall from bicycle, road traffic crash" />
+        <label class="field" for="cInjury">Injury and X-ray findings</label>
+        <textarea id="cInjury" placeholder="e.g. closed ankle fracture, displaced"></textarea>
+        <label class="field" for="cDone">What has been done so far</label>
+        <textarea id="cDone" placeholder="e.g. splinted, analgesia, X-ray"></textarea>
+        <label class="field" for="cQ">Question for the teaching session</label>
+        <textarea id="cQ" placeholder="e.g. Is referral needed, or can this be managed at the district?"></textarea>
+        <div class="rowbtns">
+          <button type="button" class="btn primary" id="cBuild">Build note</button>
+          <button type="button" class="btn slate" id="cCopy">Copy</button>
+          <button type="button" class="btn" id="cClear">Clear</button>
+        </div>
+        <pre class="export" id="cOut" aria-live="polite"></pre>
+        <p class="muted small" id="cStatus"></p>
+      </div>
+      <p class="foot">Sample layout only. Session titles are placeholders, not real Project Kuyenda sessions.</p>
+    </section>
+  </main>
+
+  <nav class="bottom" aria-label="Sections">
+    <button type="button" class="active" data-tab="handbook" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h13"/><path d="M9 7h6"/></svg>Handbook</button>
+    <button type="button" data-tab="fractures">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17a3 3 0 1 1-3-3"/><path d="M17 7a3 3 0 1 0 3 3"/><path d="M8.5 15.5 15.5 8.5"/><path d="M11 11l2 2"/></svg>Fractures</button>
+    <button type="button" data-tab="anaesthesia">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6"/><path d="M17 7 7 17l-3 3"/><path d="M11 7l6 6"/><path d="M4 20h6"/></svg>Anaesthesia</button>
+    <button type="button" data-tab="sessions">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h4"/></svg>Sessions</button>
+  </nav>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+  (function () {
+    "use strict";
+    var PREFIX = "kuyenda-demo:";
+    function load(key, fallback) {
+      try { var v = localStorage.getItem(PREFIX + key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; }
+    }
+    function save(key, value) { try { localStorage.setItem(PREFIX + key, JSON.stringify(value)); } catch (e) {} }
+    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+    var toastTimer;
+    function toast(msg) {
+      var t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+    }
+
+    /* Tabs */
+    var tabs = ["handbook", "fractures", "anaesthesia", "sessions"];
+    function showTab(name, push) {
+      if (tabs.indexOf(name) < 0) name = "handbook";
+      tabs.forEach(function (t) { document.getElementById(t).hidden = t !== name; });
+      Array.prototype.forEach.call(document.querySelectorAll("nav.bottom button"), function (b) {
+        var on = b.getAttribute("data-tab") === name;
+        b.classList.toggle("active", on);
+        if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+      });
+      if (push && location.hash !== "#" + name) { try { history.replaceState(null, "", "#" + name); } catch (e) { location.hash = name; } }
+      window.scrollTo(0, 0);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("nav.bottom button"), function (b) {
+      b.addEventListener("click", function () { showTab(b.getAttribute("data-tab"), true); });
+    });
+
+    /* Protocols: starter templates */
+    var TEMPLATE_LABEL = "Standard orthopaedic starter templates (ready to swap for Project Kuyenda faculty protocols)";
+    var protocols = {
+      open: {
+        group: "frac", title: "Open Fractures",
+        phases: [
+          { name: "Initial Assessment", steps: [
+            "Assess airway, breathing and circulation first, and treat life-threatening problems before the limb.",
+            "Look for other injuries, following a systematic trauma survey.",
+            "Photograph or describe the wound, then cover it with a sterile saline-soaked dressing. Do not repeatedly uncover it.",
+            "Check and record the limb's pulses, capillary refill, sensation and movement below the injury.",
+            "Remove gross contamination only. Do not probe or wash the wound in the emergency area.",
+            "Check tetanus immunisation status and give prophylaxis according to local guidance."
+          ]},
+          { name: "Antibiotics", steps: [
+            "Give intravenous antibiotics as early as possible, ideally within the first hour.",
+            "Use the antibiotic choice and dose in the local or faculty protocol.",
+            "Record the drug, dose and time given in the notes.",
+            "Plan ongoing antibiotics and review timing with the surgical team."
+          ]},
+          { name: "Washout & Splinting", steps: [
+            "Realign the limb and apply a well-padded splint.",
+            "Repeat and record the neurovascular check after splinting.",
+            "Take X-rays of the injured area, including the joint above and below where indicated.",
+            "Arrange timely surgical debridement and washout in theatre, or urgent referral if this is not available locally.",
+            "Plan skeletal stabilisation with the orthopaedic team."
+          ]}
+        ]
+      },
+      ankle: {
+        group: "frac", title: "Ankle Fractures",
+        phases: [
+          { name: "Neurovascular Check", steps: [
+            "Check the skin for tenting, blisters or open wounds.",
+            "Check and record dorsalis pedis and posterior tibial pulses, or capillary refill if pulses are hard to feel.",
+            "Check sensation on the top and sole of the foot.",
+            "Check toe movement, and look for deformity or dislocation."
+          ]},
+          { name: "Reduction & Backslab", steps: [
+            "Give adequate analgesia or sedation, following local guidance.",
+            "If the ankle is displaced or dislocated, reduce it promptly with senior help as needed.",
+            "Apply a well-padded below-knee backslab, holding the ankle in a neutral position.",
+            "Repeat and record the neurovascular check after reduction and splinting.",
+            "Repeat X-rays to confirm the position.",
+            "Give clear advice on elevation, warning signs and follow-up, and decide whether referral is needed."
+          ]}
+        ]
+      },
+      disloc: {
+        group: "frac", title: "Joint Dislocations",
+        phases: [
+          { name: "Safe Reduction", steps: [
+            "Confirm the dislocation with examination and X-ray, and look for associated fractures.",
+            "Check and record the neurovascular status before any reduction.",
+            "Give adequate analgesia or sedation, with monitoring, following local guidance.",
+            "Reduce using the accepted technique for that joint, gently and without force.",
+            "Stop and seek senior help if reduction is not achieved."
+          ]},
+          { name: "Post-Reduction Check", steps: [
+            "Repeat and record the neurovascular check after reduction.",
+            "Immobilise the joint in a safe position.",
+            "Take post-reduction X-rays to confirm the joint is in place and check for fractures.",
+            "Give advice on warning signs, exercises and follow-up, and arrange referral if needed."
+          ]}
+        ]
+      },
+      periop: {
+        group: "frac", title: "Peri-operative Care",
+        phases: [
+          { name: "Pre-op Safety", steps: [
+            "Confirm the patient's identity, the procedure and the side or site, and mark the site.",
+            "Check consent is documented.",
+            "Review fasting status, allergies, medicines and relevant medical conditions.",
+            "Check the X-rays and planned procedure are available in theatre.",
+            "Confirm blood availability where significant blood loss is possible.",
+            "Check antibiotics, tetanus cover and thromboprophylaxis plans as per local protocol.",
+            "Complete the team safety check before anaesthesia and before incision."
+          ]},
+          { name: "Post-op Ward Check", steps: [
+            "Check observations, pain control and the wound or dressing.",
+            "Check and record the neurovascular status of the operated limb.",
+            "Check the plaster or splint for tightness, and elevate the limb.",
+            "Review antibiotics, fluids, urine output and blood results as planned.",
+            "Confirm the mobilisation, physiotherapy and follow-up plan, and explain it to the patient and family."
+          ]}
+        ]
+      },
+      block: {
+        group: "anaes", title: "Regional Anaesthesia Pre-Block Safety Checklist",
+        phases: [
+          { name: "Stop Before You Block", steps: [
+            "Confirm patient identity, procedure, block and side, with the site marked.",
+            "Confirm consent and explain the block to the patient.",
+            "Check allergies, anticoagulants or bleeding risk, and relevant medical conditions.",
+            "Confirm intravenous access, monitoring and oxygen are in place and working."
+          ]},
+          { name: "Equipment", steps: [
+            "Ultrasound machine checked and probe cover ready, where ultrasound is used.",
+            "Nerve stimulator available and checked, where used.",
+            "Regional block needles, syringes and sterile supplies ready.",
+            "Resuscitation equipment, suction and emergency drugs checked and immediately available.",
+            "Lipid emulsion for local anaesthetic toxicity available and its location known."
+          ]},
+          { name: "Dosing Safety Reminder", steps: [
+            "Calculate the maximum safe dose of local anaesthetic for this patient's weight before drawing up.",
+            "Label all syringes, and double-check the drug, concentration and dose with a colleague.",
+            "Aspirate before injecting and inject slowly in small amounts, watching and talking to the patient."
+          ]},
+          { name: "LAST Awareness", steps: [
+            "Know the early signs of local anaesthetic systemic toxicity (LAST): tingling around the mouth, metallic taste, ringing in the ears, agitation, then seizures or heart problems.",
+            "Know who to call for help and where the LAST management plan is displayed.",
+            "Stop injecting at once if toxicity is suspected, call for help and follow the local LAST protocol."
+          ]}
+        ]
+      },
+      referral: {
+        group: "anaes", title: "District Referral & Escalation Prep",
+        phases: [
+          { name: "Stabilise Before Referral", steps: [
+            "Complete the primary survey and treat life-threatening problems.",
+            "Control bleeding and cover open wounds with a sterile dressing.",
+            "Realign and splint the limb, and repeat the neurovascular check.",
+            "Give analgesia and fluids as needed, and start antibiotics for open injuries as per protocol.",
+            "Check tetanus status."
+          ]},
+          { name: "Document", steps: [
+            "Time and mechanism of injury.",
+            "Neurovascular findings before and after splinting, with times.",
+            "Drugs given (antibiotics, tetanus, analgesia) with doses and times.",
+            "X-ray findings, and send the X-rays or images with the patient.",
+            "Reason for referral and any concerns about deterioration."
+          ]},
+          { name: "Communicate & Transfer", steps: [
+            "Phone Mzuzu Central Hospital before transfer where possible, and record the name of the person spoken to.",
+            "Send a written referral letter with the patient.",
+            "Plan safe transport, with monitoring and splinting maintained during the journey.",
+            "Tell the patient and family what is happening and why."
+          ]}
+        ]
+      }
+    };
+
+    function renderProtocol(id, host) {
+      var p = protocols[id];
+      host.innerHTML = "";
+      var card = el("div", "card proto");
+      card.appendChild(el("h2", null, p.title));
+      card.appendChild(el("span", "tag template", p.group === "anaes" ? "Starter template, awaiting Project Kuyenda faculty sign-off" : TEMPLATE_LABEL));
+      var prog = el("div", "progress");
+      var bar = el("div", "bar"); var fill = el("i"); bar.appendChild(fill);
+      var label = el("span");
+      prog.appendChild(bar); prog.appendChild(label);
+      card.appendChild(prog);
+      var state = load("ticks:" + id, {});
+      var boxes = [];
+      p.phases.forEach(function (ph, pi) {
+        var wrap = el("div", "phase");
+        wrap.appendChild(el("h4", null, (pi + 1) + ". " + ph.name));
+        ph.steps.forEach(function (s, si) {
+          var key = pi + "-" + si;
+          var lab = el("label", "check");
+          var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!state[key];
+          cb.addEventListener("change", function () { state[key] = cb.checked; save("ticks:" + id, state); update(); });
+          lab.appendChild(cb); lab.appendChild(el("span", null, s));
+          wrap.appendChild(lab); boxes.push(cb);
+        });
+        card.appendChild(wrap);
+      });
+      var note = el("p", "note", "Training and review aid. Follow local protocols and senior clinical judgement. Drug choices and doses must come from the faculty-approved protocol.");
+      card.appendChild(note);
+      var row = el("div", "rowbtns");
+      var reset = el("button", "btn", "Reset ticks for this protocol"); reset.type = "button";
+      reset.addEventListener("click", function () { state = {}; save("ticks:" + id, state); boxes.forEach(function (b) { b.checked = false; }); update(); toast("Ticks reset"); });
+      row.appendChild(reset); card.appendChild(row);
+      host.appendChild(card);
+      function update() {
+        var done = boxes.filter(function (b) { return b.checked; }).length;
+        fill.style.width = (boxes.length ? (done / boxes.length * 100) : 0) + "%";
+        label.textContent = done + " of " + boxes.length + " done";
+      }
+      update();
+    }
+
+    function setupPicker(pickerId, hostId, ids, storeKey) {
+      var picker = document.getElementById(pickerId), host = document.getElementById(hostId);
+      var current = load(storeKey, ids[0]);
+      if (ids.indexOf(current) < 0) current = ids[0];
+      ids.forEach(function (id) {
+        var p = protocols[id];
+        var b = el("button"); b.type = "button"; b.setAttribute("data-proto", id);
+        b.appendChild(document.createTextNode(p.title));
+        var count = p.phases.map(function (ph) { return ph.name; }).join(", ");
+        b.appendChild(el("small", null, count));
+        b.addEventListener("click", function () { current = id; save(storeKey, id); paint(); });
+        picker.appendChild(b);
+      });
+      function paint() {
+        Array.prototype.forEach.call(picker.children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-proto") === current)); });
+        renderProtocol(current, host);
+      }
+      paint();
+    }
+    setupPicker("fracPicker", "fracHost", ["open", "ankle", "disloc", "periop"], "fracPick");
+    setupPicker("anaesPicker", "anaesHost", ["block", "referral"], "anaesPick");
+
+    /* Case note builder */
+    var fields = ["cAge", "cSex", "cMech", "cInjury", "cDone", "cQ"];
+    var savedCase = load("case", {});
+    fields.forEach(function (f) {
+      var n = document.getElementById(f);
+      if (savedCase[f]) n.value = savedCase[f];
+      n.addEventListener("input", function () { savedCase[f] = n.value; save("case", savedCase); });
+      n.addEventListener("change", function () { savedCase[f] = n.value; save("case", savedCase); });
+    });
+    function buildNote() {
+      var v = {}; fields.forEach(function (f) { v[f] = document.getElementById(f).value.trim(); });
+      var patient = [v.cAge, v.cSex].filter(Boolean).join(", ") || "Not stated";
+      return [
+        "CASE DISCUSSION NOTE (anonymised)",
+        "Patient: " + patient,
+        "Mechanism: " + (v.cMech || "Not stated"),
+        "Injury and X-ray findings: " + (v.cInjury || "Not stated"),
+        "Management so far: " + (v.cDone || "Not stated"),
+        "Question for the session: " + (v.cQ || "Not stated")
+      ].join("\n");
+    }
+    var out = document.getElementById("cOut"), status = document.getElementById("cStatus");
+    document.getElementById("cBuild").addEventListener("click", function () { out.textContent = buildNote(); status.textContent = "Note built. Tap Copy to copy it."; });
+    document.getElementById("cCopy").addEventListener("click", function () {
+      var text = buildNote(); out.textContent = text;
+      function fallback() {
+        var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+        var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        status.textContent = ok ? "Copied." : "Copy not available. Select the note text above and copy it.";
+        if (ok) toast("Case note copied");
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { status.textContent = "Copied."; toast("Case note copied"); }, fallback);
+      } else { fallback(); }
+    });
+    document.getElementById("cClear").addEventListener("click", function () {
+      fields.forEach(function (f) { document.getElementById(f).value = ""; });
+      savedCase = {}; save("case", savedCase); out.textContent = ""; status.textContent = "";
+    });
+
+    document.getElementById("resetAll").addEventListener("click", function () {
+      try {
+        Object.keys(localStorage).filter(function (k) { return k.indexOf(PREFIX) === 0; }).forEach(function (k) { localStorage.removeItem(k); });
+      } catch (e) {}
+      toast("Saved ticks and notes cleared");
+      setTimeout(function () { location.reload(); }, 600);
+    });
+
+    showTab((location.hash || "").replace("#", ""), false);
+    window.scrollTo(0, 0);
+    window.addEventListener("load", function () { window.scrollTo(0, 0); });
+
+    /* Offline copy */
+    var swstatus = document.getElementById("swstatus");
+    if (!("serviceWorker" in navigator) || location.protocol === "file:") {
+      swstatus.textContent = "Opened as a local file. The pages still work on this device. Use the web copy and Add to Home Screen for the offline app.";
+    } else {
+      navigator.serviceWorker.register("./sw.js").then(function () { return navigator.serviceWorker.ready; }).then(function () {
+        swstatus.textContent = "Offline copy saved on this device. After this visit it opens with no signal.";
+      }).catch(function () {
+        swstatus.textContent = "Offline save did not start. The pages still work while this tab is open.";
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Kuyenda Ortho demo">
+  <rect width="512" height="512" rx="112" fill="#1f3442"/>
+  <circle cx="170" cy="342" r="62" fill="none" stroke="#f6efe6" stroke-width="34"/>
+  <circle cx="342" cy="170" r="62" fill="none" stroke="#f6efe6" stroke-width="34"/>
+  <path d="M214 298 L298 214" stroke="#c8623f" stroke-width="46" stroke-linecap="round"/>
+  <path d="M150 150 h70 M185 115 v70" stroke="#7fb39a" stroke-width="22" stroke-linecap="round"/>
+</svg>
